@@ -1,0 +1,8 @@
+/target
+*.wasm
+!tests/e2e/blend-wasm/*.wasm
+.env
+.env.*
+!.env.example
+**/test_snapshots/
+node_modules/
