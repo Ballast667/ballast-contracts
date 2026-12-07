@@ -1,0 +1,17 @@
+[package]
+name = "ballast-e2e"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ballast-interfaces = { workspace = true }
+nav-oracle = { workspace = true }
+liquidator = { workspace = true }
+mock-redeemer = { workspace = true }
+ed25519-dalek = { workspace = true }
