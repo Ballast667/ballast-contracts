@@ -1,0 +1,13 @@
+[package]
+name = "ballast-interfaces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared SEP-40, Blend pool and redeemer interfaces for Ballast contracts"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
