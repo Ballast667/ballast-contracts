@@ -119,8 +119,13 @@ A redeemer is any contract with `redeem(from, shares, min_out) -> i128` that tak
 * Tested in the Soroban test host, and once end to end on testnet (2026-12-07, deployment and liquidation through
   the SDK example; [record](https://github.com/Ballast667/ballast-sdk/blob/main/docs/testnet-deployment.json)). The
   WASM in that run was built with `cargo build` and `STELLAR_CLI_VERSION` set by hand, because the machine had Stellar
-  CLI 27, so it is not byte-identical to a `stellar contract build` artifact. `examples/deploy-testnet.sh` has not been
-  run. Resource usage was not measured against network limits.
+  CLI 27, so it is not byte-identical to a `stellar contract build` artifact. On 2026-12-08 that oracle WASM was
+  deployed again with the SDK and served signed NAV pushed by `example:relay`
+  ([oracle](https://stellar.expert/explorer/testnet/contract/CCWXIPBWA63BGG4DW4UXN6XE3AZYBK6UDARDBIQMBOQVZYQGQDBPJ2PP)).
+* `examples/deploy-testnet.sh` needs Stellar CLI 30 or later: older CLIs cannot read the contract spec of a
+  soroban-sdk 30 WASM. Set `WASM=` to deploy an existing build. The `testnet` CI job (manual run) deploys with the
+  script and checks the registered assets.
+* Resource usage was not measured against network limits.
 
 ## Security
 

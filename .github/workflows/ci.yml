@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual run: also deploys nav-oracle to testnet with examples/deploy-testnet.sh.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -22,3 +24,28 @@ jobs:
       - uses: stellar/stellar-cli@v30.0.1
       - name: Build WASM
         run: stellar contract build
+
+  testnet:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - uses: stellar/stellar-cli@v30.0.1
+      - name: Deploy nav-oracle with the example script
+        run: |
+          # Throwaway identities created for this run only.
+          stellar keys generate ci-deployer --network testnet --fund
+          stellar keys generate ci-issuer --network testnet
+          export SOURCE=ci-deployer
+          export ISSUER_KEY_HEX="$(openssl rand -hex 32)"
+          export FUND_TOKEN_ID="$(stellar contract id asset --asset "FUND:$(stellar keys address ci-issuer)" --network testnet)"
+          export USDC_TOKEN_ID="$(stellar contract id asset --asset "USDC:$(stellar keys address ci-issuer)" --network testnet)"
+          ORACLE="$(bash examples/deploy-testnet.sh | tee /dev/stderr | sed -n 's/^NAV_ORACLE_ID=//p')"
+          stellar contract invoke --network testnet --source ci-deployer --id "$ORACLE" -- assets | tee assets.json
+          grep -q "$FUND_TOKEN_ID" assets.json
+          grep -q "$USDC_TOKEN_ID" assets.json
