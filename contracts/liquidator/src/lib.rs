@@ -57,6 +57,20 @@ pub struct Liquidated {
     pub profit: i128,
 }
 
+#[contractevent(topics = ["keeper"])]
+pub struct KeeperSet {
+    #[topic]
+    pub keeper: Address,
+    pub allowed: bool,
+}
+
+#[contractevent(topics = ["redeemer"])]
+pub struct RedeemerSet {
+    #[topic]
+    pub asset: Address,
+    pub redeemer: Address,
+}
+
 #[contract]
 pub struct Liquidator;
 
@@ -93,13 +107,19 @@ impl Liquidator {
 
     pub fn set_keeper(e: Env, keeper: Address, allowed: bool) {
         require_admin(&e);
-        e.storage().instance().set(&Key::Keeper(keeper), &allowed);
+        e.storage()
+            .instance()
+            .set(&Key::Keeper(keeper.clone()), &allowed);
+        KeeperSet { keeper, allowed }.publish(&e);
     }
 
     /// Route redemption of `asset` (a fund token) through `redeemer`.
     pub fn set_redeemer(e: Env, asset: Address, redeemer: Address) {
         require_admin(&e);
-        e.storage().instance().set(&Key::Redeemer(asset), &redeemer);
+        e.storage()
+            .instance()
+            .set(&Key::Redeemer(asset.clone()), &redeemer);
+        RedeemerSet { asset, redeemer }.publish(&e);
     }
 
     /// Move working capital or profit out of the contract.
@@ -226,5 +246,65 @@ impl Liquidator {
         }
         .publish(&e);
         profit
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{
+        map,
+        testutils::{Address as _, Events},
+        IntoVal, Map, Symbol, Val,
+    };
+
+    #[test]
+    fn admin_changes_emit_events() {
+        let e = Env::default();
+        e.mock_all_auths();
+        let admin = Address::generate(&e);
+        let pool = Address::generate(&e);
+        let debt_asset = Address::generate(&e);
+        let id = e.register(Liquidator, (admin, pool, debt_asset));
+        let client = LiquidatorClient::new(&e, &id);
+
+        let keeper = Address::generate(&e);
+        client.set_keeper(&keeper, &true);
+        let data: Map<Symbol, Val> = map![&e, (Symbol::new(&e, "allowed"), true.into_val(&e))];
+        assert_eq!(
+            e.events().all(),
+            vec![
+                &e,
+                (
+                    id.clone(),
+                    vec![
+                        &e,
+                        Symbol::new(&e, "keeper").into_val(&e),
+                        keeper.into_val(&e),
+                    ],
+                    data.into_val(&e),
+                )
+            ]
+        );
+
+        let asset = Address::generate(&e);
+        let redeemer = Address::generate(&e);
+        client.set_redeemer(&asset, &redeemer);
+        let data: Map<Symbol, Val> = map![&e, (Symbol::new(&e, "redeemer"), redeemer.into_val(&e))];
+        assert_eq!(
+            e.events().all(),
+            vec![
+                &e,
+                (
+                    id,
+                    vec![
+                        &e,
+                        Symbol::new(&e, "redeemer").into_val(&e),
+                        asset.into_val(&e),
+                    ],
+                    data.into_val(&e),
+                )
+            ]
+        );
     }
 }
