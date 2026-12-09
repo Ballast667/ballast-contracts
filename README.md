@@ -71,6 +71,9 @@ Constructor: `Config { admin, issuer_key, base, decimals, resolution, max_age, h
 Errors: 1 `PeggedAsset`, 2 `Paused`, 3 `UnknownAsset`, 4 `InvalidNav`, 5 `StaleReport`, 6 `FutureReport`,
 7 `CircuitBreaker`, 8 `InvalidConfig`, 9 `AssetExists`.
 
+Events: `nav_push`, `nav_force`, `paused` (`PausedSet`), `issuer_key` (`IssuerKeySet`), `params` (`ParamsSet`),
+`admin` (`AdminSet`).
+
 ### liquidator
 
 Constructor: `(admin, pool, debt_asset)`.
@@ -84,6 +87,8 @@ Constructor: `(admin, pool, debt_asset)`.
 
 Errors: 1 `NotKeeper`, 2 `UnsupportedAuction`, 3 `NoRedeemer`, 4 `Unprofitable`, 5 `InvalidPercent`,
 6 `InvalidAmount`, 7 `NoWorkingCapital`.
+
+Events: `liquidated`, `keeper` (`KeeperSet`), `redeemer` (`RedeemerSet`).
 
 A redeemer is any contract with `redeem(from, shares, min_out) -> i128` that takes the shares with
 `transfer_from` and pays the debt asset, or panics.

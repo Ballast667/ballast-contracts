@@ -90,6 +90,30 @@ pub struct NavForced {
     pub timestamp: u64,
 }
 
+#[contractevent(topics = ["paused"])]
+pub struct PausedSet {
+    pub paused: bool,
+}
+
+#[contractevent(topics = ["issuer_key"])]
+pub struct IssuerKeySet {
+    pub issuer_key: BytesN<32>,
+}
+
+#[contractevent(topics = ["params"])]
+pub struct ParamsSet {
+    pub max_age: u64,
+    pub hard_max_age: u64,
+    pub max_change_bps: u32,
+    pub haircut_bps: u32,
+}
+
+#[contractevent(topics = ["admin"])]
+pub struct AdminSet {
+    pub previous: Address,
+    pub admin: Address,
+}
+
 #[contract]
 pub struct NavOracle;
 
@@ -231,12 +255,14 @@ impl NavOracle {
     pub fn set_paused(e: Env, paused: bool) {
         require_admin(&e);
         e.storage().instance().set(&Key::Paused, &paused);
+        PausedSet { paused }.publish(&e);
     }
 
     pub fn set_issuer_key(e: Env, issuer_key: BytesN<32>) {
         let mut c = require_admin(&e);
-        c.issuer_key = issuer_key;
+        c.issuer_key = issuer_key.clone();
         e.storage().instance().set(&Key::Config, &c);
+        IssuerKeySet { issuer_key }.publish(&e);
     }
 
     pub fn set_params(
@@ -253,13 +279,22 @@ impl NavOracle {
         c.haircut_bps = haircut_bps;
         validate(&e, &c);
         e.storage().instance().set(&Key::Config, &c);
+        ParamsSet {
+            max_age,
+            hard_max_age,
+            max_change_bps,
+            haircut_bps,
+        }
+        .publish(&e);
     }
 
     pub fn set_admin(e: Env, admin: Address) {
         let mut c = require_admin(&e);
         admin.require_auth();
-        c.admin = admin;
+        let previous = c.admin;
+        c.admin = admin.clone();
         e.storage().instance().set(&Key::Config, &c);
+        AdminSet { previous, admin }.publish(&e);
     }
 
     /// Admin override that bypasses signature and circuit breaker (for example

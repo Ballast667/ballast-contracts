@@ -318,6 +318,86 @@ fn nav_message_golden_vector() {
     assert_eq!(hex, GOLDEN_MESSAGE);
 }
 
+#[test]
+fn admin_changes_emit_events() {
+    use soroban_sdk::{map, testutils::Events, vec, IntoVal, Map, Val};
+
+    let f = setup();
+    let contract_id = f.client.address.clone();
+
+    f.client.set_paused(&true);
+    let data: Map<Symbol, Val> = map![&f.e, (Symbol::new(&f.e, "paused"), true.into_val(&f.e))];
+    assert_eq!(
+        f.e.events().all(),
+        vec![
+            &f.e,
+            (
+                contract_id.clone(),
+                vec![&f.e, Symbol::new(&f.e, "paused").into_val(&f.e)],
+                data.into_val(&f.e),
+            )
+        ]
+    );
+
+    let new_key = BytesN::from_array(&f.e, &[42u8; 32]);
+    f.client.set_issuer_key(&new_key);
+    let data: Map<Symbol, Val> = map![
+        &f.e,
+        (Symbol::new(&f.e, "issuer_key"), new_key.into_val(&f.e))
+    ];
+    assert_eq!(
+        f.e.events().all(),
+        vec![
+            &f.e,
+            (
+                contract_id.clone(),
+                vec![&f.e, Symbol::new(&f.e, "issuer_key").into_val(&f.e)],
+                data.into_val(&f.e),
+            )
+        ]
+    );
+
+    f.client.set_params(&3_600, &7_200, &150, &50);
+    let data: Map<Symbol, Val> = map![
+        &f.e,
+        (Symbol::new(&f.e, "haircut_bps"), 50u32.into_val(&f.e)),
+        (Symbol::new(&f.e, "hard_max_age"), 7_200u64.into_val(&f.e)),
+        (Symbol::new(&f.e, "max_age"), 3_600u64.into_val(&f.e)),
+        (Symbol::new(&f.e, "max_change_bps"), 150u32.into_val(&f.e)),
+    ];
+    assert_eq!(
+        f.e.events().all(),
+        vec![
+            &f.e,
+            (
+                contract_id.clone(),
+                vec![&f.e, Symbol::new(&f.e, "params").into_val(&f.e)],
+                data.into_val(&f.e),
+            )
+        ]
+    );
+
+    let previous_admin = f.client.config().admin;
+    let next_admin = Address::generate(&f.e);
+    f.client.set_admin(&next_admin);
+    let data: Map<Symbol, Val> = map![
+        &f.e,
+        (Symbol::new(&f.e, "admin"), next_admin.into_val(&f.e)),
+        (Symbol::new(&f.e, "previous"), previous_admin.into_val(&f.e)),
+    ];
+    assert_eq!(
+        f.e.events().all(),
+        vec![
+            &f.e,
+            (
+                contract_id,
+                vec![&f.e, Symbol::new(&f.e, "admin").into_val(&f.e)],
+                data.into_val(&f.e),
+            )
+        ]
+    );
+}
+
 const GOLDEN_ORACLE: &str = "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526";
 const GOLDEN_ASSET: &str = "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ";
 const GOLDEN_MESSAGE: &str = "0000001000000001000000050000000f000000086273745f6e617631000000120000000101010101010101010101010101010101010101010101010101010101010101010000001000000001000000020000000f000000075374656c6c617200000000120000000102020202020202020202020202020202020202020202020202020202020202020000000a0000000000000000000000000098c6b900000005000000006b0cc900";
