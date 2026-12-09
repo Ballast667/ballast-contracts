@@ -1,5 +1,7 @@
 # ballast-contracts
 
+**Documentation:** <https://joseph-6.gitbook.io/ballast-documentation/>
+
 Soroban contracts that let a Blend v2 pool take tokenized funds as collateral: price them at NAV, and liquidate
 them through issuer redemption instead of selling on a thin market.
 
@@ -137,3 +139,13 @@ See [SECURITY.md](SECURITY.md), [docs/risk.md](docs/risk.md) and
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/wave-issues.md](docs/wave-issues.md). Licensed under
 [Apache-2.0](LICENSE). The vendored Blend test binaries are MIT licensed
 ([tests/e2e/blend-wasm](tests/e2e/blend-wasm/README.md)).
+
+## Maintainers
+
+| Name | GitHub |
+| --- | --- |
+| Adeniyi Eniola | [Ennyblack](https://github.com/Ennyblack) |
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Ballast667/ballast-contracts)](https://github.com/Ballast667/ballast-contracts/graphs/contributors)
